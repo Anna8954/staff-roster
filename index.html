@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>各部門員工資料表</title>
+<style>
+  :root{
+    --bg1:#1b1a22;        /* page background */
+    --bg3:#343345;
+    --card:#292b37;       /* card background */
+    --popup:#272730;
+    --popup2:#2e2f3b;
+    --gold:#ffcd9c;       /* active / accent */
+    --gold-text:#ffe8ae;
+    --gold-soft:#f8c99d;
+    --blue:#588bff;       /* border blue */
+    --white:#ffffff;
+    --text2:#dcdce4;      /* secondary text */
+    --muted:#8c96af;      /* helper text */
+    --success:#00aa3c;
+    --btn-text:#21263a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{background:var(--bg1);}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Segoe UI",Roboto,sans-serif;
+    color:var(--text2);
+    min-height:100vh;
+    padding:env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 32px);
+    background:
+      radial-gradient(1200px 480px at 50% -120px, rgba(88,139,255,.18), transparent 60%),
+      radial-gradient(900px 380px at 50% 110%, rgba(255,205,156,.08), transparent 60%),
+      var(--bg1);
+  }
+  .wrap{max-width:680px;margin:0 auto;}
+
+  /* ---- Header ---- */
+  header{text-align:center;padding:30px 0 18px;}
+  header .title{
+    font-size:26px;font-weight:800;letter-spacing:1px;
+    color:var(--gold-text);
+    text-shadow:0 2px 12px rgba(255,205,156,.25);
+  }
+  header .title .bar{
+    display:inline-block;width:34px;height:3px;border-radius:3px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+    vertical-align:middle;margin:0 12px;
+  }
+  header .sub{margin-top:10px;font-size:13px;color:var(--muted);}
+  header .sub b{color:var(--gold-soft);font-weight:600;}
+
+  /* ---- Department block ---- */
+  .dept{margin-top:26px;}
+  .dept-head{
+    display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:0 2px;
+  }
+  .dept-dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 10px currentColor;}
+  .dept-name{font-size:18px;font-weight:700;color:var(--white);}
+  .dept-count{
+    margin-left:auto;font-size:12px;color:var(--muted);
+    background:var(--popup2);border:1px solid rgba(140,150,175,.25);
+    padding:3px 10px;border-radius:999px;
+  }
+  .dept--live .dept-dot{color:var(--blue);background:var(--blue);}
+  .dept--poker .dept-dot{color:var(--gold);background:var(--gold);}
+
+  /* ---- Sub-group head (依崗位分類) ---- */
+  .subgroup{margin-top:14px;}
+  .subgroup:first-of-type{margin-top:4px;}
+  .sub-head{
+    display:flex;align-items:center;gap:8px;margin:0 2px 10px;
+    font-size:13px;font-weight:600;letter-spacing:.5px;
+  }
+  .sub-head .tag{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:4px 12px;border-radius:8px;
+  }
+  .sub-head .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;}
+  .sub-head .cnt{font-size:11px;color:var(--muted);font-weight:500;}
+  .grp--lead  .tag{color:var(--blue);   background:rgba(88,139,255,.12); border:1px solid rgba(88,139,255,.30);}
+  .grp--maint .tag{color:var(--success);background:rgba(0,170,60,.12);   border:1px solid rgba(0,170,60,.35);}
+
+  /* ---- Cards grid ---- */
+  .grid{display:grid;grid-template-columns:1fr;gap:12px;}
+  @media(min-width:560px){.grid{grid-template-columns:1fr 1fr;}}
+
+  .card{
+    position:relative;overflow:hidden;
+    background:linear-gradient(160deg,var(--card),var(--popup));
+    border:1px solid rgba(140,150,175,.18);
+    border-radius:16px;
+    padding:16px 16px 14px;
+    transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;
+  }
+  .card::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  }
+  .grp--lead  .card::before{background:linear-gradient(var(--blue),rgba(88,139,255,.2));}
+  .grp--maint .card::before{background:linear-gradient(var(--success),rgba(0,170,60,.2));}
+  .grp--poker .card::before{background:linear-gradient(var(--gold),rgba(255,205,156,.2));}
+  .card:active{transform:scale(.99);}
+
+  .card-top{display:flex;align-items:center;gap:12px;}
+  .avatar{
+    width:44px;height:44px;border-radius:12px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-weight:700;color:var(--btn-text);
+  }
+  .grp--lead  .avatar{background:linear-gradient(135deg,#7fa6ff,var(--blue));}
+  .grp--maint .avatar{background:linear-gradient(135deg,#5fe08c,var(--success));}
+  .grp--poker .avatar{background:linear-gradient(135deg,var(--gold-text),var(--gold));}
+  .name{font-size:16px;font-weight:700;color:var(--white);line-height:1.3;word-break:break-word;}
+  .role{
+    display:inline-block;margin-top:5px;font-size:12px;color:var(--gold-soft);
+    background:rgba(255,205,156,.10);border:1px solid rgba(255,205,156,.25);
+    padding:2px 9px;border-radius:6px;
+  }
+
+  .tg{
+    display:flex;align-items:center;gap:8px;margin-top:14px;
+    text-decoration:none;
+    background:var(--popup2);
+    border:1px solid rgba(88,139,255,.3);
+    border-radius:10px;padding:9px 12px;
+    transition:background .15s ease,border-color .15s ease;
+  }
+  .tg:hover{background:#33344a;}
+  .grp--maint .tg{border-color:rgba(0,170,60,.30);color:var(--success);}
+  .grp--maint .tg .handle{color:var(--success);}
+  .grp--maint .tg:hover{border-color:var(--success);}
+  .grp--poker .tg{border-color:rgba(255,205,156,.30);color:var(--gold);}
+  .grp--poker .tg .handle{color:var(--gold);}
+  .grp--poker .tg:hover{border-color:var(--gold);}
+  .tg svg{width:18px;height:18px;flex:none;}
+  .tg{color:var(--blue);}
+  .tg .handle{font-size:13px;color:var(--blue);font-weight:600;word-break:break-all;}
+  .tg .arrow{margin-left:auto;color:var(--muted);font-size:14px;flex:none;}
+
+  footer{margin-top:34px;text-align:center;font-size:11px;color:var(--muted);line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title"><span class="bar"></span>各部門員工資料表<span class="bar"></span></div>
+  </header>
+
+  <!-- 直播部 -->
+  <section class="dept dept--live">
+    <div class="dept-head">
+      <span class="dept-dot"></span>
+      <span class="dept-name">直播部</span>
+      <span class="dept-count" id="cnt-live"></span>
+    </div>
+
+    <div class="subgroup grp--lead">
+      <div class="sub-head"><span class="tag">客服組長</span><span class="cnt" id="cnt-lead"></span></div>
+      <div class="grid" id="grid-lead"></div>
+    </div>
+
+    <div class="subgroup grp--maint">
+      <div class="sub-head"><span class="tag">維護專員</span><span class="cnt" id="cnt-maint"></span></div>
+      <div class="grid" id="grid-maint"></div>
+    </div>
+  </section>
+
+  <!-- 棋牌部 -->
+  <section class="dept dept--poker">
+    <div class="dept-head">
+      <span class="dept-dot"></span>
+      <span class="dept-name">棋牌部</span>
+      <span class="dept-count" id="cnt-poker"></span>
+    </div>
+    <div class="grid grp--poker" id="grid-poker"></div>
+  </section>
+
+  <footer>
+    各部門員工資料表 · 依 Figma 設計樣式製作 · 響應式 H5 頁面
+  </footer>
+</div>
+
+<script>
+  // 202606 sheet — filtered: 直播部 & 棋牌部 (已移除 Rose、莊濰駿)
+  // 直播部 — 客服組長
+  const lead = [
+    {name:"权", tg:"fanshenz6", role:"客服組長"}
+  ];
+  // 直播部 — 維護專員
+  const maint = [
+    {name:"孫玉如 varina", tg:"xylia_aa", role:"VIP維護專員"},
+    {name:"Jasmine", tg:"jasmineyo", role:"VIP維護專員"},
+    {name:"黎宴妏 (Mika)", tg:"xiaoxiaoweii", role:"VIP維護專員"},
+    {name:"shelly", tg:"sharity99", role:"VIP維護專員"},
+    {name:"咪咪 (张庄芬)", tg:"xiaomimi1220", role:"VIP維護專員"}
+  ];
+  // 棋牌部
+  const poker = [
+    {name:"Zia", tg:"okok25222", role:"客服組長"}
+  ];
+
+  const tgIcon = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21.94 4.6 18.9 19.2c-.23 1.02-.84 1.27-1.7.79l-4.7-3.47-2.27 2.18c-.25.25-.46.46-.95.46l.34-4.8 8.74-7.9c.38-.34-.08-.53-.59-.19L6.96 13.4l-4.65-1.45c-1.01-.32-1.03-1.01.21-1.5l18.17-7c.84-.31 1.58.2 1.31 1.45Z" fill="currentColor"/></svg>';
+
+  function initial(name){
+    const m = name.match(/[A-Za-z]/);
+    return m ? m[0].toUpperCase() : name.trim().charAt(0);
+  }
+  function render(list, id){
+    document.getElementById(id).innerHTML = list.map(p => `
+      <div class="card">
+        <div class="card-top">
+          <div class="avatar">${initial(p.name)}</div>
+          <div>
+            <div class="name">${p.name}</div>
+            <span class="role">${p.role}</span>
+          </div>
+        </div>
+        <a class="tg" href="https://t.me/${p.tg}" target="_blank" rel="noopener">
+          ${tgIcon}
+          <span class="handle">@${p.tg}</span>
+          <span class="arrow">›</span>
+        </a>
+      </div>`).join("");
+  }
+  render(lead,  "grid-lead");
+  render(maint, "grid-maint");
+  render(poker, "grid-poker");
+
+  const txt = (id,v)=>document.getElementById(id).textContent = v;
+  txt("cnt-live", (lead.length+maint.length)+" 人");
+  txt("cnt-lead", lead.length+" 人");
+  txt("cnt-maint", maint.length+" 人");
+  txt("cnt-poker", poker.length+" 人");
+</script>
+</body>
+</html>
